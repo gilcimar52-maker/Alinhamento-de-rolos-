@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-list Alinhamento de Rolos</title>
+    <style>
+        :root {
+            --primary-color: #f15a24; /* Laranja Industrial */
+            --dark-color: #2c3e50;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --border-color: #cccccc;
+            --ok-color: #2ecc71;
+            --ok-bg: #e8f8f5;
+            --erro-color: #e74c3c;
+            --erro-bg: #fdedec;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #333;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 4px solid var(--primary-color);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 8px;
+            color: var(--dark-color);
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        input[type="text"], input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px; /* Evita que o iOS dê zoom automático */
+        }
+
+        /* Estrutura Dupla: Lado a Lado (Base Inferior vs Superior) */
+        .grid-bases {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .grid-bases {
+                grid-template-columns: 1fr; /* Se a tela for muito pequena, empilha */
+            }
+        }
+
+        .secao-base-titulo {
+            text-align: center;
+            padding: 8px;
+            font-weight: bold;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .bg-inferior { background-color: #1b4f72; }
+        .bg-superior { background-color: #512e5f; }
+
+        .linha-bloco {
+            background: #fdfefe;
+            border: 1px solid #e5e8e8;
+            border-radius: 5px;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .linha-titulo {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: #555;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 2px;
+        }
+
+        .rolos-row {
+            display: flex;
+            gap: 4px;
+        }
+
+        .rolo-campo {
+            flex: 1;
+            text-align: center;
+        }
+
+        .rolo-campo span {
+            display: block;
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rolo-campo input {
+            width: 100%;
+            padding: 6px 2px;
+            font-size: 14px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Classes de Validação de Tolerância (Exemplo: Ideal ao redor de 2.00mm) */
+        .medida-ok {
+            background-color: var(--ok-bg) !important;
+            color: var(--ok-color) !important;
+            border-color: #2ecc71 !important;
+            font-weight: bold;
+        }
+
+        .medida-erro {
+            background-color: var(--erro-bg) !important;
+            color: var(--erro-color) !important;
+            border-color: #e74c3c !important;
+            font-weight: bold;
+        }
+
+        /* Botões de Ação */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .btn-salvar { background-color: var(--primary-color); color: white; }
+        .btn-salvar:active { background-color: #d44d1c; }
+        .btn-limpar { background-color: #7f8c8d; color: white; }
+        .btn-limpar:active { background-color: #626567; }
+
+        /* Estilo da Pesquisa */
+        .busca-container {
+            position: relative;
+        }
+        .lista-historico {
+            max-height: 140px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            margin-top: 5px;
+            display: none;
+        }
+        .item-historico {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .btn-carregar {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <h1>Check-list de Alinhamento de Rolos</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-title">🔍 Pesquisar Check-lists Salvos</div>
+        <div class="form-group busca-container">
+            <input type="text" id="campoBusca" placeholder="Digite o Nº do Equipamento ou OM para buscar..." oninput="filtrarHistorico()">
+            <div class="lista-historico" id="listaHistorico"></div>
+        </div>
+    </div>
+
+    <form id="formChecklist">
+        <div class="card">
+            <div class="card-title">📋 Dados do Equipamento</div>
+            <div class="form-group">
+                <label for="numEquipamento">Número do Equipamento / OM:</label>
+                <input type="text" id="numEquipamento" placeholder="Ex: OM 90003518" required>
+            </div>
+            <div class="form-group">
+                <label for="executor">Nome do Executor:</label>
+                <input type="text" id="executor" placeholder="Quem realizou a medição" required>
+            </div>
+            <div class="form-group">
+                <label for="dataMedicao">Data da Medição:</label>
+                <input type="date" id="dataMedicao" required>
+            </div>
+        </div>
+
+        <div class="grid-bases">
+            
+            <div>
+                <div class="secao-base-titulo bg-inferior">BASE INFERIOR</div>
+                <div id="containerInferior"></div>
+            </div>
+
+            <div>
+                <div class="secao-base-titulo bg-superior">BASE SUPERIOR</div>
+                <div id="containerSuperior"></div>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <button type="button" class="btn btn-salvar" onclick="salvarNoCelular()">💾 Salvar Dados no Celular</button>
+            <button type="button" class="btn btn-limpar" onclick="resetarFormulario()">🔄 Novo Check-list</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Configuração exata fornecida na sua solicitação
+    const definicaoLinhas = [
+        { linha: 1, label: "1", tipos: ["grande", "médio", "pequeno"] },
+        { linha: 2, label: "2", tipos: ["pequeno", "médio", "grande"] },
+        { linha: 3, label: "3", tipos: ["grande", "médio", "pequeno"] },
+        { linha: 4, label: "4 Motriz", tipos: ["médio", "médio"] },
+        { linha: 5, label: "5", tipos: ["grande", "médio", "pequeno"] },
+        { linha: 6, label: "5 Giro", tipos: ["pequeno", "médio", "grande"] }, // Segunda linha 5 citada
+        { linha: 7, label: "6", tipos: ["grande", "médio", "pequeno"] },
+        { linha: 8, label: "7", tipos: ["pequeno", "médio", "grande"] },
+        { linha: 9, label: "8", tipos: ["grande", "médio", "pequeno"] },
+        { linha: 10, label: "9", tipos: ["pequeno", "médio", "grande"] }
+    ];
+
+    // Define data padrão como o dia de hoje
+    document.getElementById('dataMedicao').valueAsDate = new Date();
+
+    // Função para renderizar os blocos das linhas de rolos
+    function construirEstruturaBase(idContainer, prefixoChave) {
+        const container = document.getElementById(idContainer);
+        container.innerHTML = "";
+
+        definicaoLinhas.forEach(item => {
+            const divLinha = document.createElement('div');
+            divLinha.className = 'linha-bloco';
+
+            let htmlRolos = `<div class="linha-titulo">Linha ${item.label}</div><div class="rolos-row">`;
+            
+            item.tipos.forEach((tamanho, index) => {
+                const idInput = `${prefixoChave}_L${item.linha}_R${index + 1}`;
+                htmlRolos += `
+                    <div class="rolo-campo">
+                        <span>R${index + 1} (${tamanho})</span>
+                        <input type="number" step="0.01" id="${idInput}" placeholder="0,00" oninput="checarTolerancia(this)">
+                    </div>
+                `;
+            });
+
+            htmlRolos += `</div>`;
+            divLinha.innerHTML = htmlRolos;
+            container.appendChild(divLinha);
+        });
+    }
+
+    // Colore o campo se estiver na faixa ideal. Exemplo fictício de tolerância: de 1.90mm a 2.10mm
+    function checarTolerancia(input) {
+        const valor = parseFloat(input.value.replace(',', '.'));
+        if (isNaN(valor)) {
+            input.className = "";
+            return;
+        }
+        if (valor >= 1.90 && valor <= 2.10) {
+            input.className = "medida-ok";
+        } else {
+            input.className = "medida-erro";
+        }
+    }
+
+    // Grava localmente na memória do navegador do celular (LocalStorage) - Funciona 100% offline
+    function salvarNoCelular() {
+        const codEquip = document.getElementById('numEquipamento').value.trim();
+        if (!codEquip) {
+            alert('Por favor, informe o Número do Equipamento ou o número da OM!');
+            return;
+        }
+
+        const dadosColetados = {
+            equipamento: codEquip,
+            executor: document.getElementById('executor').value,
+            data: document.getElementById('dataMedicao').value,
+            valores: {}
+        };
+
+        // Coleta todos os inputs de medição preenchidos
+        document.querySelectorAll('.rolo-campo input').forEach(inp => {
+            if (inp.value !== "") {
+                dadosColetados.valores[inp.id] = inp.value;
+            }
+        });
+
+        localStorage.setItem('chk_rolos_' + codEquip, JSON.stringify(dadosColetados));
+        alert('Check-list do equipamento ' + codEquip + ' salvo com sucesso!');
+        renderizarHistoricoBusca();
+    }
+
+    // Monta a lista de pesquisas salvas
+    function renderizarHistoricoBusca() {
+        const divLista = document.getElementById('listaHistorico');
+        divLista.innerHTML = "";
+        let encontrou = false;
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const chaveKey = localStorage.key(i);
+            if (chaveKey.startsWith('chk_rolos_')) {
+                encontrou = true;
+                const registro = JSON.parse(localStorage.getItem(chaveKey));
+                const item = document.createElement('div');
+                item.className = 'item-historico';
+                item.innerHTML = `
+                    <span><strong>Nº: ${registro.equipamento}</strong> (${registro.data})</span>
+                    <button type="button" class="btn-carregar" onclick="abrirRegistroSalvo('${chaveKey}')">Abrir</button>
+                `;
+                divLista.appendChild(item);
+            }
+        }
+        divLista.style.display = encontrou ? 'block' : 'none';
+    }
+
+    // Carrega novamente os dados armazenados na memória para a tela
+    function abrirRegistroSalvo(chave) {
+        const registro = JSON.parse(localStorage.getItem(chave));
+        document.getElementById('numEquipamento').value = registro.equipamento;
+        document.getElementById('executor').value = registro.executor;
+        document.getElementById('dataMedicao').value = registro.data;
+
+        // Limpa campos antes de carregar os novos dados
+        document.querySelectorAll('.rolo-campo input').forEach(inp => {
+            inp.value = "";
+            inp.className = "";
+        });
+
+        // Preenche com as medições guardadas
+        for (const [idInput, val] of Object.entries(registro.valores)) {
+            const inputAlvo = document.getElementById(idInput);
+            if (inputAlvo) {
+                inputAlvo.value = val;
+                checarTolerancia(inputAlvo);
+            }
+        }
+        alert('Medições do equipamento ' + registro.equipamento + ' carregadas na tela!');
+    }
+
+    // Filtro instantâneo conforme digita na barra de buscas
+    function filtrarHistorico() {
+        const termoBusca = document.getElementById('campoBusca').value.toLowerCase();
+        const itens = document.querySelectorAll('.item-historico');
+        let visíveis = 0;
+
+        itens.forEach(it => {
+            if (it.innerText.toLowerCase().includes(termoBusca)) {
+                it.style.display = 'flex';
+                visíveis++;
+            } else {
+                it.style.display = 'none';
+            }
+        });
+        document.getElementById('listaHistorico').style.display = visíveis > 0 ? 'block' : 'none';
+    }
+
+    function resetarFormulario() {
+        if (confirm("Deseja mesmo limpar a tela atual para iniciar um novo check-list?")) {
+            document.getElementById('formChecklist').reset();
+            document.getElementById('dataMedicao').valueAsDate = new Date();
+            document.querySelectorAll('.rolo-campo input').forEach(inp => inp.className = "");
+        }
+    }
+
+    // Inicializa gerando os inputs ao carregar a página
+    construirEstruturaBase('containerInferior', 'inf');
+    construirEstruturaBase('containerSuperior', 'sup');
+    renderizarHistoricoBusca();
+</script>
+
+</body>
+</html>
